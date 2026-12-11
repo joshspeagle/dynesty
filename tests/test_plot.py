@@ -198,3 +198,75 @@ def test_plot_fixes():
     idx = len(results['samples']) // 2
     dyplot.boundplot(results, dims=(0, 1), idx=idx, show_live=True)
     plt.close()
+
+
+@pytest.mark.parametrize("bound", ['balls', 'cubes'])
+def test_boundplot_dynamic_balls_cubes(bound):
+    # boundplot and cornerbound with show_live=False (default) must also
+    # reconstruct batch live points for dynamic runs with balls/cubes bounds.
+    g = Gaussian(ndim=2)
+    sampler = dynesty.DynamicNestedSampler(g.loglikelihood,
+                                           g.prior_transform,
+                                           g.ndim,
+                                           nlive=50,
+                                           bound=bound,
+                                           rstate=get_rstate())
+    sampler.run_nested(print_progress=printing, maxbatch=1)
+    results = sampler.results
+
+    it_centers = np.nonzero([
+        results['bound'][b].need_centers for b in results['bound_iter']
+    ])[0]
+    idx_centers = np.nonzero([
+        results['bound'][b].need_centers for b in results['samples_bound']
+    ])[0]
+    assert len(it_centers) > 0
+    assert len(idx_centers) > 0
+
+    it = int(it_centers[len(it_centers) // 2])
+    idx = int(idx_centers[len(idx_centers) // 2])
+
+    dyplot.boundplot(results,
+                     dims=(0, 1),
+                     it=it,
+                     prior_transform=g.prior_transform,
+                     show_live=False)
+    plt.close()
+    dyplot.boundplot(results, dims=(0, 1), idx=idx, show_live=False)
+    plt.close()
+    dyplot.cornerbound(results,
+                       it=it,
+                       prior_transform=g.prior_transform,
+                       show_live=False)
+    plt.close()
+
+
+@pytest.mark.parametrize("bound", ['multi', 'balls'])
+@pytest.mark.parametrize("show_live", [False, True])
+def test_boundplot_static_without_final_live(bound, show_live):
+    # Static runs stopped with add_live=False should raise a clear ValueError
+    # when live-point reconstruction is required, rather than falling back to
+    # dynamic live-point lookup (KeyError) or reporting a dynamic-run error.
+    g = Gaussian(ndim=2)
+    sampler = dynesty.NestedSampler(g.loglikelihood,
+                                    g.prior_transform,
+                                    g.ndim,
+                                    nlive=30,
+                                    bound=bound,
+                                    rstate=get_rstate())
+    with pytest.warns(UserWarning, match='stopped short'):
+        sampler.run_nested(maxiter=150,
+                           add_live=False,
+                           print_progress=printing)
+    results = sampler.results
+    it_non0 = np.nonzero(results['bound_iter'] > 0)[0]
+    assert len(it_non0) > 0
+    it = int(it_non0[0])
+
+    if show_live or bound == 'balls':
+        with pytest.raises(ValueError,
+                           match='final set of live points are not included'):
+            dyplot.boundplot(results, dims=(0, 1), it=it, show_live=show_live)
+    else:
+        dyplot.boundplot(results, dims=(0, 1), it=it, show_live=show_live)
+        plt.close()

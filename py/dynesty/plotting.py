@@ -348,19 +348,13 @@ provided, the points are transformed to the native model space
     # (We rewind the run; we could also go forward; this is an
     # arbitrary choice.)
     live_u = None
-    if show_live:
-        try:
+    if show_live or bound.need_centers:
+        if 'nlive' in results:
             live_u = _static_live(results, it, idx)
-        except Exception:
-            # In the dynamic sampling case, we will show the live points used
+        else:
+            # In the dynamic sampling case, reconstruct the live points used
             # during the batch associated with a particular iteration/bound.
             live_u = _dynamic_live(results, it, idx)
-    elif bound.need_centers:
-        try:
-            live_u = _static_live(results, it, idx)
-        except Exception:
-            raise ValueError("Live point tracking currently not "
-                             "implemented for dynamic sampling results.")
 
     # Draw samples from the bounding distribution.
     if bound.need_centers:

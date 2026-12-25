@@ -35,3 +35,24 @@ By default most of the tests will not print any output. You can enable the print
 ### Jupyter notebooks tests
 To test that the Jupyter notebooks run, you can run the `tests/test_notebooks.py` test. These tests rely on dynesty 
 being installed in the Python environment referred to by the default `python3` Jupyter kernel.
+
+### Performance
+The benchmarks in `benchmarks/` are run with [asv](https://asv.readthedocs.io) (`pip install asv`). There are two of them, evaluated on a few static and dynamic problems
+
+* `track_ncall`, the average number of likelihood calls per run. It is the same every time if the sampling did not change, so a change of more than 10% is almost certainly real
+* `time_run`, the time of one run with a very cheap likelihood, i.e. the overhead of dynesty itself. It depends on the machine and is only accurate to about 10%
+
+To compare the last commit with a release, i.e. v3.2.0 (this takes about 6 minutes)
+```
+asv machine --yes
+asv continuous --no-only-changed v3.2.0 HEAD
+```
+In the table `+` marks the benchmarks that became slower or need more calls, and `-` the ones that improved.
+
+To plot the performance over time (this takes about 3 minutes per commit)
+```
+asv run --steps 20 v3.0.0..master
+asv publish
+asv preview
+```
+On github the comparison is done for each pull request and each push to master, and is shown in the summary of the `Performance` workflow. It fails if the number of likelihood calls increased by more than 10% or if a benchmark crashed (see the log), but not because of the timings.

@@ -26,6 +26,7 @@ pylint --fail-under=8 --extension-pkg-whitelist=scipy.special --disable=R,C
 for a in `seq 0 35` ; do env OMP_NUM_THREADS=1 DYNESTY_TEST_RANDOMSEED=$a PYTHONPATH=py:tests:$PYTHONPATH pytest -m 'not slow'  > /tmp/ulog.${a}  & done
 ```
 * Run the slow tests (i.e. pytest without -m 'not slow')
+* Compare the performance with the previous release (see [TESTING.md](TESTING.md))
 * Make sure that the jupyter notebooks run with the latest release i.e. with this
 ```
  env OMP_NUM_THREADS=1 PYTHONPATH=py:tests:$PYTHONPATH  pytest  --workers=100 tests/test_notebooks.py

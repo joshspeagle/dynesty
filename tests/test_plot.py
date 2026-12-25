@@ -240,6 +240,19 @@ def test_boundplot_dynamic_balls_cubes(bound):
                        show_live=False)
     plt.close()
 
+    # With idx, the live points must be those from when the sample was
+    # proposed, so that sample has to be the most recent one among them.
+    samples_it = results['samples_it']
+    for batch in [0, 1]:
+        inds = np.nonzero(results['samples_batch'] == batch)[0]
+        idx = inds[len(inds) // 2]
+        _, ax = dyplot.boundplot(results, dims=(0, 1), idx=idx, show_live=True)
+        live_u = ax.lines[1].get_xydata()
+        plt.close()
+        is_live = np.isin(results['samples_u'][:, 0], live_u[:, 0])
+        assert is_live.sum() == results['batch_nlive'][batch]
+        assert samples_it[is_live].max() == samples_it[idx]
+
 
 @pytest.mark.parametrize("bound", ['multi', 'balls'])
 @pytest.mark.parametrize("show_live", [False, True])

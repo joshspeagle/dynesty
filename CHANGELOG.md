@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 ### Fixed
 - Fix `boundplot()` and `cornerbound()` failing on dynamic runs with `balls` or `cubes` bounds when `show_live=False`, and preserve the missing-live-points `ValueError` for static runs stopped with `add_live=False`.
+- Fix `boundplot()` and `cornerbound()` with the `idx` option for dynamic runs, which used the live points from the wrong iteration.
 
 [3.2.0 - 2026-11-10]
 ### Added

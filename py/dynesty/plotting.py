@@ -286,9 +286,13 @@ the iteration it (or the dead point idx)
     niter_eff = sum(bsel) - nbatch  # "effective" iterations in batch
     samples_id = results['samples_id'][bsel]
     samples_id -= min(samples_id)  # re-index to start at zero
+    # effective iteration in batch
     if it is None:
-        it = results['samples_it'][idx]
-    it_eff = sum(bsel[:it + 1])  # effective iteration in batch
+        # samples_it counts from the start of the whole run, not the batch
+        samples_it = results['samples_it']
+        it_eff = samples_it[idx] - min(samples_it[bsel])
+    else:
+        it_eff = sum(bsel[:it + 1])
     return _rewind_live(results['samples_u'][bsel], samples_id, nbatch,
                         niter_eff, it_eff)
 
@@ -348,19 +352,13 @@ provided, the points are transformed to the native model space
     # (We rewind the run; we could also go forward; this is an
     # arbitrary choice.)
     live_u = None
-    if show_live:
-        try:
+    if show_live or bound.need_centers:
+        if 'nlive' in results:
             live_u = _static_live(results, it, idx)
-        except Exception:
-            # In the dynamic sampling case, we will show the live points used
+        else:
+            # In the dynamic sampling case, reconstruct the live points used
             # during the batch associated with a particular iteration/bound.
             live_u = _dynamic_live(results, it, idx)
-    elif bound.need_centers:
-        try:
-            live_u = _static_live(results, it, idx)
-        except Exception:
-            raise ValueError("Live point tracking currently not "
-                             "implemented for dynamic sampling results.")
 
     # Draw samples from the bounding distribution.
     if bound.need_centers:

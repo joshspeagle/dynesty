@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 ### Changed
 ### Fixed
+- Fix the crash of the `balls` and `cubes` bounds ("KDTree does not work with complex data" or a non-positive determinant error) when the covariance matrix of the live points is singular or not positive definite. The covariance matrix is now regularized in the same way as for the ellipsoidal bounds ( #527, reported by @hialex551, fixed by @segasai)
 - Fix `boundplot()` and `cornerbound()` failing on dynamic runs with `balls` or `cubes` bounds when `show_live=False`, and preserve the missing-live-points `ValueError` for static runs stopped with `add_live=False`.
 - Fix `boundplot()` and `cornerbound()` with the `idx` option for dynamic runs, which used the live points from the wrong iteration.
 

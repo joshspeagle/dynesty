@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "project": "dynesty",
+    "project_url": "https://github.com/joshspeagle/dynesty/",
+    "show_commit_url": "https://github.com/joshspeagle/dynesty/commit/",
+    "repo": ".",
+    "branches": ["master"],
+    "environment_type": "virtualenv",
+    "build_command": ["python -m pip wheel --no-deps -w {build_cache_dir} {build_dir}"],
+    "env_dir": ".asv/env",
+    "results_dir": ".asv/results",
+    "html_dir": ".asv/html"
+}

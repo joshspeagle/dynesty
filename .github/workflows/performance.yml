@@ -1,0 +1,46 @@
+name: Performance
+
+# Compare the performance with the previous state of the code, see TESTING.md
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    env:
+      OMP_NUM_THREADS: 1
+      # HEAD of a pull request is its merge with the target branch
+      BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+    defaults:
+      run:
+        shell: bash # stops on errors inside pipes
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Python setup
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          pip install asv
+          asv machine --yes
+
+      - name: Timings
+        # shown but never fails, as the github machines are noisy
+        continue-on-error: true
+        run: asv continuous --bench time_run --factor 1.2 --no-only-changed $BASE HEAD | tee /dev/stderr | grep '^|' >> $GITHUB_STEP_SUMMARY
+
+      - name: Likelihood calls
+        run: asv continuous --bench track_ncall --factor 1.1 --no-only-changed $BASE HEAD | tee /dev/stderr | grep '^|' >> $GITHUB_STEP_SUMMARY

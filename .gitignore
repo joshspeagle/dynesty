@@ -51,3 +51,6 @@ old/*
 
 # saved data
 demos/*.pkl
+
+# Benchmarks
+.asv

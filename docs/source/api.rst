@@ -76,6 +76,13 @@ Plotting Utilities
     :private-members:
     :show-inheritance:
 
+Convergence Diagnostics
+=======================
+
+.. automodule:: dynesty.diagnostics
+    :members:
+    :show-inheritance:
+
 Parallelization helpers
 =======================
 

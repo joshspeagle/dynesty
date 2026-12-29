@@ -64,6 +64,28 @@ Typically using more live-points will help in those cases, as you have higher ch
 Also if you have a really large number of modes, you can use `add_batch` functionality with `mode='full'`, to basically do repeated sampling of the posterior. In this case you have a good chance of discovering all the modes in your data.
 
 
+**How can I tell whether the sampling has converged?**
+
+If you use an MCMC sampler (`'rwalk'`, `'slice'` or `'rslice'`), you can compute
+:math:`\hat{R}` for a static or dynamic run::
+
+    from dynesty import diagnostics
+
+    # along the run
+    profile = diagnostics.rhat_profile(results)
+    # for the final posterior
+    ret = diagnostics.rhat(results)
+
+As for ordinary MCMC, a value of 1 is ideal. A small `profile.global_pvalue`
+shows that the chains are too short or cannot move between separate modes.
+If the chains are too short, use more `walks` or `slices`. If there are separate
+modes, more live points reduce the resulting error. `ret.mean_error` estimates
+the error of the posterior means including this effect.
+
+A run cannot show that it missed a mode. To check for this, run ``dynesty``
+several times and compare the results with
+:meth:`~dynesty.diagnostics.rhat_runs`, which works for all samplers.
+
 **Why is the error on the evidence not shown while sampling?**
 
 As described in :ref:`Approximate Evidence Errors`, the error on

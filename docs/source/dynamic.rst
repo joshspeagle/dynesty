@@ -554,7 +554,8 @@ Out::
                               'logwt', 'logl', 'logvol', 'logz',
                               'batch_nlive', 'batch_logl_bounds', 'blob',
                               'proposal_stats', 'logzerr', 'information',
-                              'scale', 'bound', 'bound_iter', 'samples_bound']
+                              'scale', 'batch_proposal_stats', 'bound',
+                              'bound_iter', 'samples_bound']
 
 The differences between these are:
 
@@ -566,6 +567,9 @@ The differences between these are:
 * `batch_nlive`: tracks the number of live points added in a given batch.
 
 * `batch_logl_bounds`: the log-likelihood bounds used to allocate samples in a
+  given batch.
+
+* `batch_proposal_stats`: the `proposal_stats` of the first live points of a
   given batch.
 
 Let's now examine two edge cases by changing the arguments passed to the weight

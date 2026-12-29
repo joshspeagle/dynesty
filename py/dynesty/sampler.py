@@ -725,11 +725,6 @@ class Sampler:
             point_queue.append(point)
             axes_queue.append(axes)
             self.nqueue += 1
-        if self.queue_size > 1:
-            seeds = get_seed_sequence(self.rstate, self.queue_size)
-        else:
-            seeds = [self.rstate]
-
         if self.use_pool_evolve:
             # Use the pool to propose ("evolve") a new live point.
             mapper = self.mapper
@@ -737,6 +732,13 @@ class Sampler:
             # Propose ("evolve") a new live point using the default `map`
             # function.
             mapper = map
+
+        if self.queue_size > 1 or mapper is not map:
+            seeds = get_seed_sequence(self.rstate, self.queue_size)
+        else:
+            # Only safe without a pool: a worker process would advance
+            # its own copy of the generator
+            seeds = [self.rstate]
 
         args = self.internal_sampler.prepare_sampler(
             loglstar=loglstar,

@@ -242,3 +242,20 @@ def test_pool_queue_size(queue_size):
                                         queue_size=queue_size,
                                         rstate=rstate)
         sampler.run_nested(print_progress=printing, dlogz=10)
+
+
+@pytest.mark.parametrize('sample', ['unif', 'rwalk'])
+def test_pool_one_worker(sample):
+    # the random generator must advance if proposals are made one at a time
+    # in another process
+    with mp.Pool(1) as pool:
+        sampler = dynesty.NestedSampler(loglike_gau,
+                                        prior_transform_gau,
+                                        ndim,
+                                        nlive=100,
+                                        sample=sample,
+                                        pool=pool,
+                                        rstate=get_rstate())
+        sampler.run_nested(maxiter=500, print_progress=printing)
+        samples_u = sampler.results['samples_u']
+        assert len(np.unique(samples_u, axis=0)) == len(samples_u)

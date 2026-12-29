@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 [Unreleased]
 ### Added
+- Add the `dynesty.diagnostics` module with R-hat convergence diagnostics for a static or dynamic run (`rhat()`, `rhat_profile()`) and for several runs (`rhat_runs()`). The results now include the start and the likelihood threshold of each MCMC chain in `proposal_stats`, and `batch_proposal_stats` for the first live points of each batch (#513, requested by @matteolucchini1)
 ### Changed
 ### Fixed
 - Fix the crash of the `balls` and `cubes` bounds ("KDTree does not work with complex data" or a non-positive determinant error) when the covariance matrix of the live points is singular or not positive definite. The covariance matrix is now regularized in the same way as for the ellipsoidal bounds ( #527, reported by @hialex551, fixed by @segasai)

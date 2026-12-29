@@ -851,7 +851,8 @@ included in `Results` are listed below:
   for each sample (if `blob=True`, see below), and
 
 * `proposal_stats`: statistics from the internal sampler including acceptance
-  and rejection counts and tuning information (new in version 3.0).
+  and rejection counts, tuning information, and the starting point and
+  likelihood threshold of each chain (new in version 3.0).
 
 If the bounding distributions are also saved (the default behavior), then the
 following quantities are also provided:

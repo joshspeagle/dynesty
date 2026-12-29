@@ -439,6 +439,7 @@ def _configure_batch_sampler(main_sampler,
         live_it = np.zeros(nlive_new, dtype=int)
         live_nc = np.ones(nlive_new, dtype=int)
         # we should have evaluated the function once per point
+        live_proposal_stats = None
 
         ncall += init_ncalls
         # Return live points in generator format.
@@ -610,6 +611,7 @@ def _configure_batch_sampler(main_sampler,
     batch_sampler.live_bound = live_bound
     batch_sampler.live_blobs = live_blobs
     batch_sampler.live_it = live_it
+    batch_sampler.live_proposal_stats = live_proposal_stats
 
     if psel:
         batch_sampler.logvol_init = logvol0
@@ -803,6 +805,10 @@ class DynamicSampler:
 
     def __setstate__(self, state):
         self.__dict__ = state
+        # these are missing in the files saved by older versions
+        for run in [self.saved_run, self.new_run]:
+            if run is not None and 'batch_proposal_stats' not in run.keys():
+                run['batch_proposal_stats'] = []
         self.pool = None
         self.mapper = map
 
@@ -919,6 +925,8 @@ class DynamicSampler:
             results.append(('logzerr', np.sqrt(logzvar)))
             results.append(('information', d['h']))
         results.append(('scale', np.array(self.saved_run['scale'])))
+        results.append(('batch_proposal_stats',
+                        list(self.saved_run['batch_proposal_stats'])))
 
         # Add any saved bounds (and ancillary quantities) to the results.
         if self.save_bounds:
@@ -1270,6 +1278,7 @@ class DynamicSampler:
                                            dtype=int)  # batch
 
         self.saved_run['batch_nlive'].append(self.nlive_init)  # initial nlive
+        self.saved_run['batch_proposal_stats'].append(None)
         self.saved_run['batch_logl_bounds'].append(
             (-np.inf, np.inf))  # initial bounds
 
@@ -1425,6 +1434,8 @@ class DynamicSampler:
             # Reset "new" results.
             self.new_run = RunRecord(dynamic=True)
             self.ncall += ncall
+            self.new_run['batch_proposal_stats'].append(
+                batch_sampler.live_proposal_stats)
             batch_sampler.it0 = self.it
             it0 = self.it
             # The tricky thing here is that we have here two sets of
@@ -1580,6 +1591,8 @@ class DynamicSampler:
 
         old_batch_logl_bounds = self.saved_run['batch_logl_bounds']
         old_batch_nlive = self.saved_run['batch_nlive']
+        batch_proposal_stats = (self.saved_run['batch_proposal_stats'] +
+                                self.new_run['batch_proposal_stats'])
         # Reset saved results.
         del self.saved_run
         self.saved_run = RunRecord(dynamic=True)
@@ -1708,6 +1721,7 @@ class DynamicSampler:
         self.saved_run['batch_nlive'] = old_batch_nlive + [(max(new_d['n']))]
         self.saved_run['batch_logl_bounds'] = old_batch_logl_bounds + [(
             (llmin, llmax))]
+        self.saved_run['batch_proposal_stats'] = batch_proposal_stats
 
     def run_nested(self,
                    nlive_init=None,

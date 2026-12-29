@@ -9,6 +9,7 @@ import sys
 import warnings
 import math
 import copy
+import reprlib
 import time
 import os
 import shutil
@@ -327,7 +328,10 @@ class RunRecord:
                 # these are special since their length
                 # is == the number of batches
                 'batch_nlive',  # number of live points added in batch
-                'batch_logl_bounds'  # loglikelihood bounds used in batch
+                'batch_logl_bounds',  # loglikelihood bounds used in batch
+                # information from the inner sampler for the first live
+                # points of the batch
+                'batch_proposal_stats'
             ])
         for k in keys:
             D[k] = []
@@ -790,6 +794,9 @@ _RESULTS_STRUCTURE = [
      "The log-likelihood bounds used to run a batch.", 'nbatch'),
     ('batch_nlive', 'array[int]',
      "The number of live points used for  given batch", 'nbatch'),
+    ('batch_proposal_stats', 'list',
+     "Information from the inner sampler for the first live points of a "
+     "batch, or None if they were drawn from the prior", 'nbatch'),
     ('scale', 'array[float]',
      "Proposal scale of the internal sampler (rwalk, slice, rslice) at the "
      "iteration when the corresponding sample was removed from the live set. "
@@ -877,8 +884,16 @@ class Results:
 
     def __repr__(self):
         m = max(list(map(len, list(self._keys)))) + 1
-        return '\n'.join(
-            [k.rjust(m) + ': ' + repr(getattr(self, k)) for k in self._keys])
+        ret = []
+        for k in self._keys:
+            value = getattr(self, k)
+            if k == 'batch_proposal_stats':
+                # one entry for each live point, too long to print
+                value_repr = reprlib.Repr().repr1(value, 1)
+            else:
+                value_repr = repr(value)
+            ret.append(k.rjust(m) + ': ' + value_repr)
+        return '\n'.join(ret)
 
     def __contains__(self, key):
         return key in self._keys

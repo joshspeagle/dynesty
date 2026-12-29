@@ -187,7 +187,9 @@ class InternalSampler:
 
             proposal_stats : dict
                 Statistics of the proposal (e.g. the number of
-                accepted/rejected steps).
+                accepted/rejected steps). MCMC samplers should include the
+                start of the chain (`u_start`) and the likelihood threshold
+                (`loglstar`), which are used by :mod:`dynesty.diagnostics`.
         """
         pass
 
@@ -860,7 +862,9 @@ class SliceSampler(InternalSampler):
                              tuning_info=tuning_info,
                              evaluation_history=evaluation_history,
                              proposal_stats=dict(n_expand=n_expand,
-                                                 n_contract=n_contract))
+                                                 n_contract=n_contract,
+                                                 u_start=args.u,
+                                                 loglstar=args.loglstar))
 
     @property
     def citations(self):
@@ -1055,7 +1059,9 @@ class RSliceSampler(InternalSampler):
                              tuning_info=tuning_info,
                              evaluation_history=evaluation_history,
                              proposal_stats=dict(n_expand=n_expand,
-                                                 n_contract=n_contract))
+                                                 n_contract=n_contract,
+                                                 u_start=args.u,
+                                                 loglstar=args.loglstar))
 
     @property
     def citations(self):
@@ -1124,6 +1130,7 @@ def generic_random_walk(u, loglstar, axes, scale, prior_transform,
     n = len(u)
     n_cluster = axes.shape[0]
     walks = kwargs['walks']  # number of steps
+    u_start = u
     evaluation_history = []
     n_accept = 0
     # Total number of accepted points with L>L*
@@ -1182,7 +1189,9 @@ def generic_random_walk(u, loglstar, axes, scale, prior_transform,
                          tuning_info=tuning_info,
                          evaluation_history=evaluation_history,
                          proposal_stats=dict(n_accept=n_accept,
-                                             n_reject=n_reject))
+                                             n_reject=n_reject,
+                                             u_start=u_start,
+                                             loglstar=loglstar))
 
 
 def propose_ball_point(u,

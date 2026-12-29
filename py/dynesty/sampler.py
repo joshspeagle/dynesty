@@ -248,10 +248,11 @@ def _initialize_live_points(live_points,
     else:
         # If live points were provided, convert the log-likelihoods and
         # then run a quick safety check.
-        live_u, live_v, live_logl = live_points[:3]
+        # We need copies, as the live points are updated in place
+        live_u, live_v = [np.array(_) for _ in live_points[:2]]
+        live_logl = np.array(live_points[2], dtype=float)
         if blob:
-            live_blobs = live_points[3]
-        live_logl = np.asarray(live_logl)
+            live_blobs = copy.copy(live_points[3])
         for i, logl in enumerate(live_logl):
             if not np.isfinite(logl):
                 if np.sign(logl) < 0:

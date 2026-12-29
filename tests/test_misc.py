@@ -1171,3 +1171,34 @@ def test_ncall_consistency():
     assert sampler.ncall == ncalls[0]
     assert sampler.results.ncall.sum() == ncalls[0]
     assert last['ncall'] == ncalls[0]
+
+
+@pytest.mark.parametrize('dynamic', [False, True])
+def test_livepoints_not_modified(dynamic):
+    # The arrays provided by the user must not change during the run
+    rstate = get_rstate()
+    live_u = rstate.uniform(size=(nlive, 2))
+    live_v = np.array([prior_transform(_) for _ in live_u])
+    live_logl = np.array([loglike(_) for _ in live_v])
+    live_logl[0] = -np.inf
+    live_points = [live_u, live_v, live_logl]
+    orig = [_.copy() for _ in live_points]
+    if dynamic:
+        sampler = dynesty.DynamicNestedSampler(loglike,
+                                               prior_transform,
+                                               2,
+                                               nlive=nlive,
+                                               rstate=rstate)
+        sampler.run_nested(maxiter=10,
+                           live_points=live_points,
+                           print_progress=printing)
+    else:
+        sampler = dynesty.NestedSampler(loglike,
+                                        prior_transform,
+                                        2,
+                                        nlive=nlive,
+                                        live_points=live_points,
+                                        rstate=rstate)
+        sampler.run_nested(maxiter=10, print_progress=printing)
+    for new, old in zip(live_points, orig):
+        assert np.array_equal(new, old)
